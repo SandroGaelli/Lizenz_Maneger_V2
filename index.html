@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lizenz- & Vertragsverwaltung</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f8f9fa; color: #333; margin: 0; padding: 20px; }
+        .container { max-width: 100%; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: #fff; padding: 15px 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        h1, h2 { color: #2c3e50; margin: 0; }
+        h2 { margin-top: 30px; margin-bottom: 15px; padding-bottom: 5px; border-bottom: 2px solid #bdc3c7; }
+        
+        .header-actions { display: flex; gap: 10px; align-items: center; }
+        .search-container { position: relative; }
+        .search-container input { padding: 10px 10px 10px 35px; border-radius: 5px; border: 1px solid #ccc; width: 300px; font-size: 14px; }
+        .search-container::before { content: '🔍'; position: absolute; left: 10px; top: 8px; font-size: 16px; }
+        .settings-btn { background-color: #7f8c8d; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        .settings-btn:hover { background-color: #34495e; }
+
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 25px; position: relative; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .btn-header-action { background-color: #f1c40f; color: #333; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 13px; margin-left: 10px; }
+        .btn-header-action:hover { opacity: 0.9; }
+
+        /* REITER / TABS STYLING */
+        .tabs-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; border-bottom: 3px solid #34495e; padding-bottom: 8px; align-items: center; }
+        .tab-btn { background-color: #e2e3e5; color: #333; border: none; padding: 10px 20px; border-radius: 5px 5px 0 0; cursor: pointer; font-weight: bold; font-size: 14px; transition: all 0.2s; }
+        .tab-btn:hover { background-color: #d6dbdf; }
+        .tab-btn.active { background-color: #34495e; color: white; }
+        .tab-management { display: flex; gap: 5px; margin-left: auto; background: #eaeded; padding: 5px; border-radius: 5px; }
+        .btn-tab-ctrl { border: none; padding: 5px 10px; font-size: 12px; border-radius: 3px; cursor: pointer; font-weight: bold; }
+
+        /* Formular */
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 15px; }
+        .form-group { display: flex; flex-direction: column; justify-content: flex-start; }
+        .form-group label { font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #555; }
+        .form-group input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; height: 37px; box-sizing: border-box; }
+        
+        .quick-years-container { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
+        .btn-year { background: #ebf5fb; border: 1px solid #aec6cf; padding: 3px 5px; font-size: 10px; border-radius: 3px; cursor: pointer; color: #2980b9; font-weight: bold; }
+        .btn-year:hover { background: #3498db; color: white; }
+
+        #submitBtn { background-color: #27ae60; color: white; border: none; padding: 12px 25px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 14px; transition: background 0.2s; width: 100%; max-width: 300px; }
+        #submitBtn:hover { opacity: 0.9; }
+
+        /* Tabellen-Styling */
+        .table-responsive { overflow-x: auto; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 20px; border: 1px solid #e0e0e0; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; min-width: 1600px; }
+        th { background-color: #34495e; color: white; padding: 12px 8px; user-select: none; white-space: nowrap; }
+        .th-content { display: flex; justify-content: space-between; align-items: center; }
+        .th-text { cursor: pointer; flex-grow: 1; }
+        .th-text:hover { color: #f1c40f; }
+        .remove-col { cursor: pointer; font-size: 11px; color: #ff7675; margin-left: 10px; padding: 2px; }
+        .remove-col:hover { color: #d63031; font-weight: bold; }
+        
+        td { padding: 10px 8px; border-bottom: 1px solid #e0e0e0; word-break: break-word; }
+        td[contenteditable="true"]:focus { background-color: #fff !important; outline: 2px solid #3498db; border-radius: 2px; color: #000; }
+
+        /* FIX für das Strecken der Buttons auf kleinen Bildschirmen */
+        .action-cell { white-space: nowrap; display: flex; gap: 5px; align-items: center; }
+        .color-select { padding: 4px; border-radius: 4px; border: 1px solid #ccc; font-size: 11px; background: white; }
+        .btn-edit, .btn-delete { white-space: nowrap; border: none; padding: 5px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; color: white; }
+        .btn-edit { background-color: #3498db; }
+        .btn-edit:hover { background-color: #2980b9; }
+        .btn-delete { background-color: #e74c3c; }
+        .btn-delete:hover { background-color: #c0392b; }
+
+        /* MODAL (Einstellungen) */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 30px; border-radius: 8px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eee; margin-bottom: 20px; padding-bottom: 10px; }
+        .close-btn { font-size: 24px; cursor: pointer; color: #999; border: none; background: none; }
+        .close-btn:hover { color: #333; }
+        .setting-section { margin-bottom: 30px; background: #f9f9f9; padding: 15px; border-radius: 5px; border: 1px solid #eee; }
+        .setting-section h4 { margin-top: 0; color: #2c3e50; }
+        
+        .rule-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+        .rule-row input, .rule-row select { padding: 5px; font-size: 13px; border: 1px solid #ccc; border-radius: 3px; }
+        .rule-btn-remove { background: #e74c3c; color: white; border: none; border-radius: 3px; cursor: pointer; padding: 5px 10px; }
+        .btn-add-rule { background: #3498db; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-size: 12px; }
+
+    </style>
+</head>
+<body>
+
+<datalist id="customerList"></datalist>
+
+<div id="settingsModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>⚙️ Einstellungen</h2>
+            <button class="close-btn" onclick="closeSettings()">&times;</button>
+        </div>
+
+        <div class="setting-section">
+            <h4>🎨 Zeiträume & Auto-Farben</h4>
+            <p style="font-size: 12px; color: #666;">Welche Farbe soll die Zeile haben, wenn das Ablaufdatum X Tage oder weniger entfernt ist?</p>
+            <div id="colorRulesContainer"></div>
+            <button class="btn-add-rule" onclick="addColorRule()">+ Neue Farbregel hinzufügen</button>
+            <hr style="border: 0; border-top: 1px solid #ddd; margin: 15px 0;">
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <label style="font-size: 13px; font-weight: bold;">Standardfarbe (für alles andere):</label>
+                <input type="color" id="defaultColorInput" onchange="saveSettings()">
+            </div>
+        </div>
+
+        <div class="setting-section">
+            <h4>🔗 Automatisierungen (Verknüpfungen)</h4>
+            <p style="font-size: 12px; color: #666;">Wenn in Spalte A der Wert B eingetippt wird, fülle Spalte C automatisch mit Wert D.</p>
+            <div id="autoFillRulesContainer"></div>
+            <button class="btn-add-rule" onclick="addAutoFillRule()">+ Neue Verknüpfung erstellen</button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1>Lizenz- & Vertragsverwaltung</h1>
+        <div class="header-actions">
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Globale Suche (alles durchsuchen)..." onkeyup="renderAll()">
+            </div>
+            <button class="settings-btn" onclick="openSettings()" title="Einstellungen">⚙️</button>
+        </div>
+    </div>
+
+    <div class="tabs-bar">
+        <div id="dynamicTabsContainer" style="display: flex; gap: 5px;"></div>
+        <button class="tab-btn" style="background-color: #2ecc71; color: white;" onclick="promptAddTab()">➕ Neuer Filter-Reiter</button>
+        
+        <div class="tab-management" id="tabManagementZone" style="display: none;">
+            <button class="btn-tab-ctrl" style="background-color: #e67e22; color:white;" onclick="promptRenameTab()">✏️ Reiter umbenennen</button>
+            <button class="btn-tab-ctrl" style="background-color: #e74c3c; color:white;" onclick="promptDeleteTab()">✖️ Reiter löschen</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3>➕ Eintrag hinzufügen / bearbeiten</h3>
+            <button class="btn-header-action" onclick="promptAddColumn()">⚙️ Neue Spalte hinzufügen</button>
+        </div>
+        <form id="licenseForm">
+            <div class="form-grid" id="dynamicFormGrid"></div>
+            
+            <button type="submit" id="submitBtn">Eintrag speichern</button>
+            <button type="button" id="cancelEditBtn" style="display:none; padding: 12px 25px; margin-left: 10px; cursor: pointer;" onclick="cancelEdit()">Abbrechen</button>
+        </form>
+    </div>
+
+    <h2 id="activeTitle">Aktive Lizenzen</h2>
+    <p style="font-size: 12px; color: #7f8c8d; margin-top: -10px; margin-bottom: 15px; font-style: italic;">💡 *Standard-Sortierung: Die am frühesten auslaufenden Lizenzen stehen automatisch ganz oben.*</p>
+    
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr id="headersActive"></tr>
+            </thead>
+            <tbody id="activeTableBody"></tbody>
+        </table>
+    </div>
+
+    <h2>Abgelaufene Lizenzen (Archiv)</h2>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr id="headersExpired"></tr>
+            </thead>
+            <tbody id="expiredTableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // --- GRUNDDATEN & SPEICHER ---
+    const defaultColumns = [
+        { key: 'firma', label: 'Firma (Kunde)', type: 'text' },
+        { key: 'auftrag', label: 'Auftrags-Nr.', type: 'number' },
+        { key: 'anzahl', label: 'Anzahl', type: 'number' },
+        { key: 'artikel', label: 'Artikelnummer', type: 'text' },
+        { key: 'bezeichnung', label: 'Produktebezeichnung', type: 'text' },
+        { key: 'herstNr', label: 'Produkt Herst.Nr.', type: 'text' },
+        { key: 'serie', label: 'Serie-Nr.', type: 'text' },
+        { key: 'lieferant', label: 'Lieferant', type: 'text' },
+        { key: 'dauer', label: 'Dauer', type: 'text' },
+        { key: 'start', label: 'Start-Datum', type: 'date' },
+        { key: 'ende', label: 'Ablauf-Datum', type: 'date' },
+        { key: 'ausListe', label: 'aus Liste', type: 'text' },
+        { key: 'sachb', label: 'Sachb.', type: 'text' },
+        { key: 'status', label: 'Status', type: 'text' }
+    ];
+
+    let columns = JSON.parse(localStorage.getItem('dyn_columns')) || defaultColumns;
+    let licenses = JSON.parse(localStorage.getItem('licenses_v5')) || [];
+    let customTabs = JSON.parse(localStorage.getItem('dyn_tabs')) || ['Veeam', 'Adobe', 'Microsoft'];
+    
+    // Einstellungen für Farben & Verknüpfungen
+    let appSettings = JSON.parse(localStorage.getItem('app_settings_v1')) || {
+        defaultColor: '#d4edda', // Grün
+        colorRules: [
+            { days: 30, color: '#f8d7da' }, // Rot
+            { days: 60, color: '#ffe0b2' }, // Orange
+            { days: 90, color: '#fff3cd' }  // Gelb
+        ],
+        autoFillRules: []
+    };
+
+    let activeTab = 'Allgemein'; 
+    let editModeId = null;
+    let sortConfig = { active: { key: 'ende', direction: 'asc' }, expired: { key: 'firma', direction: 'asc' } };
+    const protectedKeys = ['firma', 'start', 'ende', 'dauer', 'bezeichnung']; 
+
+    // --- INITIALISIERUNG ---
+    function init() {
+        renderTabsBar();
+        renderDynamicForm();
+        updateCustomerDatalist();
+        createHeaders();
+        renderAll();
+    }
+
+    // --- EINSTELLUNGEN (ZAHNRAD) ---
+    function openSettings() {
+        document.getElementById('settingsModal').style.display = 'flex';
+        renderSettings();
+    }
+    function closeSettings() {
+        document.getElementById('settingsModal').style.display = 'none';
+        renderAll(); // Aktualisiert die Tabelle mit neuen Farben
+        renderDynamicForm(); // Aktualisiert die Event-Listener für Verknüpfungen
+    }
+
+    function renderSettings() {
+        document.getElementById('defaultColorInput').value = appSettings.defaultColor;
+        
+        // Farben
+        const colorCont = document.getElementById('colorRulesContainer');
+        colorCont.innerHTML = '';
+        appSettings.colorRules.sort((a,b) => a.days - b.days).forEach((rule, idx) => {
+            colorCont.innerHTML += `
+                <div class="rule-row">
+                    <span>Wenn noch </span>
+                    <input type="number" value="${rule.days}" onchange="updateColorRule(${idx}, 'days', this.value)" style="width: 60px;">
+                    <span> Tage oder weniger, zeige Farbe: </span>
+                    <input type="color" value="${rule.color}" onchange="updateColorRule(${idx}, 'color', this.value)">
+                    <button class="rule-btn-remove" onclick="removeColorRule(${idx})">✖</button>
+                </div>
+            `;
+        });
+
+        // Verknüpfungen
+        const fillCont = document.getElementById('autoFillRulesContainer');
+        fillCont.innerHTML = '';
+        const colOptions = columns.map(c => `<option value="${c.key}">${c.label}</option>`).join('');
+        
+        appSettings.autoFillRules.forEach((rule, idx) => {
+            fillCont.innerHTML += `
+                <div class="rule-row" style="flex-wrap: wrap; background: #fff; padding: 5px; border: 1px solid #ddd;">
+                    <span>WENN</span>
+                    <select onchange="updateFillRule(${idx}, 'triggerCol', this.value)">
+                        ${colOptions.replace(`value="${rule.triggerCol}"`, `value="${rule.triggerCol}" selected`)}
+                    </select>
+                    <span>enthält</span>
+                    <input type="text" value="${rule.triggerVal}" placeholder="Suchwort" onchange="updateFillRule(${idx}, 'triggerVal', this.value)">
+                    <span>➔ DANN FÜLLE</span>
+                    <select onchange="updateFillRule(${idx}, 'targetCol', this.value)">
+                        ${colOptions.replace(`value="${rule.targetCol}"`, `value="${rule.targetCol}" selected`)}
+                    </select>
+                    <span>mit</span>
+                    <input type="text" value="${rule.targetVal}" placeholder="Zielwert" onchange="updateFillRule(${idx}, 'targetVal', this.value)">
+                    <button class="rule-btn-remove" onclick="removeFillRule(${idx})">Löschen</button>
+                </div>
+            `;
+        });
+    }
+
+    function saveSettings() {
+        appSettings.defaultColor = document.getElementById('defaultColorInput').value;
+        localStorage.setItem('app_settings_v1', JSON.stringify(appSettings));
+    }
+
+    // Settings Hilfsfunktionen
+    function addColorRule() { appSettings.colorRules.push({days: 120, color: '#ffc0cb'}); saveSettings(); renderSettings(); }
+    function updateColorRule(idx, field, val) { appSettings.colorRules[idx][field] = field === 'days' ? Number(val) : val; saveSettings(); }
+    function removeColorRule(idx) { appSettings.colorRules.splice(idx, 1); saveSettings(); renderSettings(); }
+
+    function addAutoFillRule() {
+        appSettings.autoFillRules.push({triggerCol: columns[0].key, triggerVal: '', targetCol: columns[0].key, targetVal: ''});
+        saveSettings(); renderSettings();
+    }
+    function updateFillRule(idx, field, val) { appSettings.autoFillRules[idx][field] = val; saveSettings(); }
+    function removeFillRule(idx) { appSettings.autoFillRules.splice(idx, 1); saveSettings(); renderSettings(); }
+
+    // --- FORMULAR LOGIK ---
+    function renderDynamicForm() {
+        const grid = document.getElementById('dynamicFormGrid');
+        grid.innerHTML = '';
+
+        columns.forEach(col => {
+            let extraAttributes = `oninput="checkAutoFillRules('${col.key}', this.value)"`;
+            if (col.key === 'firma') extraAttributes += ' list="customerList" required';
+            if (col.key === 'dauer') extraAttributes += ' placeholder="z.B. 1 Jahr"';
+            if (col.key === 'bezeichnung') extraAttributes += ' required';
+
+            let html = `
+                <div class="form-group">
+                    <label>${col.label}</label>
+                    <input type="${col.type}" id="${col.key}" ${extraAttributes}>
+                </div>
+            `;
+            
+            if (col.key === 'ende') {
+                html = `
+                    <div class="form-group">
+                        <label>${col.label}</label>
+                        <input type="${col.type}" id="${col.key}">
+                        <div class="quick-years-container">
+                            ${[1,2,3,4,5].map(y => `<button type="button" class="btn-year" onclick="setEndYears(${y})">+${y}J</button>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            grid.innerHTML += html;
+        });
+
+        setTimeout(() => {
+            const startE = document.getElementById('start');
+            const dauerE = document.getElementById('dauer');
+            if (startE) startE.addEventListener('change', autoCalcEndDate);
+            if (dauerE) dauerE.addEventListener('input', autoCalcEndDate);
+        }, 100);
+    }
+
+    // Prüft bei jedem Tippen, ob eine Verknüpfungsregel greift
+    function checkAutoFillRules(changedColKey, value) {
+        if(!value) return;
+        appSettings.autoFillRules.forEach(rule => {
+            if (rule.triggerCol === changedColKey && rule.triggerVal !== '') {
+                if (value.toLowerCase().includes(rule.triggerVal.toLowerCase())) {
+                    const targetEl = document.getElementById(rule.targetCol);
+                    if (targetEl && !targetEl.value) { // Füllt das Ziel nur aus, wenn es noch leer ist
+                        targetEl.value = rule.targetVal;
+                    }
+                }
+            }
+        });
+    }
+
+    function setEndYears(years) {
+        const startInput = document.getElementById('start');
+        let baseDate = startInput && startInput.value ? new Date(startInput.value) : new Date();
+        if (isNaN(baseDate.getTime())) baseDate = new Date();
+        
+        baseDate.setFullYear(baseDate.getFullYear() + years);
+        
+        const endeInput = document.getElementById('ende');
+        if (endeInput) endeInput.value = baseDate.toISOString().split('T')[0];
+        
+        const dauerInput = document.getElementById('dauer');
+        if (dauerInput) dauerInput.value = `${years} ${years === 1 ? 'Jahr' : 'Jahre'}`;
+    }
+
+    function autoCalcEndDate() {
+        const startInput = document.getElementById('start');
+        const dauerInput = document.getElementById('dauer');
+        const endeInput = document.getElementById('ende');
+        
+        if (!startInput || !dauerInput || !endeInput || !startInput.value || !dauerInput.value) return;
+
+        let date = new Date(startInput.value);
+        if (isNaN(date.getTime())) return;
+
+        const match = dauerInput.value.match(/(\d+)\s*(jahr|j|monat|m|tag|t)/i);
+        if (match) {
+            let num = parseInt(match[1]); let unit = match[2].toLowerCase();
+            if (unit.startsWith('j')) date.setFullYear(date.getFullYear() + num);
+            else if (unit.startsWith('m')) date.setMonth(date.getMonth() + num);
+            else if (unit.startsWith('t')) date.setDate(date.getDate() + num);
+            endeInput.value = date.toISOString().split('T')[0];
+        }
+    }
+
+    // --- REITER LOGIK (FILTER) ---
+    function renderTabsBar() {
+        const container = document.getElementById('dynamicTabsContainer');
+        container.innerHTML = '';
+
+        const btnAll = document.createElement('button');
+        btnAll.className = `tab-btn ${activeTab === 'Allgemein' ? 'active' : ''}`;
+        btnAll.innerText = '🌐 Allgemein / Alle';
+        btnAll.onclick = () => switchTab('Allgemein');
+        container.appendChild(btnAll);
+
+        customTabs.forEach(tab => {
+            const btn = document.createElement('button');
+            btn.className = `tab-btn ${activeTab === tab ? 'active' : ''}`;
+            btn.innerText = tab;
+            btn.onclick = () => switchTab(tab);
+            container.appendChild(btn);
+        });
+
+        const mgmtZone = document.getElementById('tabManagementZone');
+        mgmtZone.style.display = (activeTab === 'Allgemein') ? 'none' : 'flex';
+    }
+    function switchTab(tabName) { activeTab = tabName; renderTabsBar(); renderAll(); }
+    function promptAddTab() {
+        const name = prompt("Suchwort für den neuen Reiter:");
+        if (!name) return;
+        const cleanName = name.trim();
+        if (customTabs.includes(cleanName) || cleanName.toLowerCase() === 'allgemein') return alert("Existiert bereits!");
+        customTabs.push(cleanName); localStorage.setItem('dyn_tabs', JSON.stringify(customTabs)); switchTab(cleanName);
+    }
+    function promptRenameTab() {
+        if (activeTab === 'Allgemein') return;
+        const newName = prompt(`Neuer Name für "${activeTab}":`, activeTab);
+        if (!newName) return;
+        customTabs[customTabs.indexOf(activeTab)] = newName.trim();
+        localStorage.setItem('dyn_tabs', JSON.stringify(customTabs)); activeTab = newName.trim(); init();
+    }
+    function promptDeleteTab() {
+        if (activeTab !== 'Allgemein' && confirm(`Filter-Reiter "${activeTab}" löschen? (Lizenzen bleiben erhalten)`)) {
+            customTabs = customTabs.filter(t => t !== activeTab);
+            localStorage.setItem('dyn_tabs', JSON.stringify(customTabs)); activeTab = 'Allgemein'; init();
+        }
+    }
+
+    // --- DATENVERWALTUNG & SORTIERUNG ---
+    function updateCustomerDatalist() {
+        const dl = document.getElementById('customerList'); dl.innerHTML = '';
+        [...new Set(licenses.map(l => l.firma).filter(Boolean))].forEach(f => { dl.innerHTML += `<option value="${f}">`; });
+    }
+
+    function promptAddColumn() {
+        const name = prompt("Wie soll die neue Spalte heißen?"); if (!name) return;
+        const type = confirm("Soll das Feld ein Datum sein? (OK=Datum, Abbrechen=Text)") ? "date" : "text";
+        columns.push({ key: 'col_' + Date.now(), label: name, type });
+        localStorage.setItem('dyn_columns', JSON.stringify(columns)); init();
+    }
+
+    function removeColumn(key) {
+        if (protectedKeys.includes(key)) return alert("System-Spalte!");
+        const colDef = columns.find(c => c.key === key);
+        if (confirm(`Spalte "${colDef.label}" wirklich löschen?`)) {
+            columns = columns.filter(c => c.key !== key);
+            licenses.forEach(lic => delete lic[key]);
+            localStorage.setItem('dyn_columns', JSON.stringify(columns)); init();
+        }
+    }
+
+    function createHeaders() {
+        const hActive = document.getElementById('headersActive'), hExpired = document.getElementById('headersExpired');
+        let headerHtml = columns.map(col => `
+            <th>
+                <div class="th-content">
+                    <span class="th-text" onclick="handleSort('${col.key}', 'currentTable')">${col.label} ↕</span>
+                    <span class="remove-col" onclick="removeColumn('${col.key}')">✖</span>
+                </div>
+            </th>`).join('');
+        headerHtml += '<th>Manuelle Farbe</th><th>Aktionen</th>';
+        hActive.innerHTML = headerHtml.replace(/currentTable/g, 'active');
+        hExpired.innerHTML = headerHtml.replace(/currentTable/g, 'expired');
+    }
+
+    function handleSort(key, tableType) {
+        if (sortConfig[tableType].key === key) sortConfig[tableType].direction = sortConfig[tableType].direction === 'asc' ? 'desc' : 'asc';
+        else { sortConfig[tableType].key = key; sortConfig[tableType].direction = 'asc'; }
+        renderAll();
+    }
+
+    function sortData(data, config) {
+        const {key, direction} = config; const dir = direction === 'asc' ? 1 : -1;
+        const colDef = columns.find(c => c.key === key);
+        return data.sort((a, b) => {
+            let vA = a[key] || '', vB = b[key] || '';
+            if (colDef && colDef.type === 'number') return (Number(vA) - Number(vB)) * dir;
+            if (colDef && colDef.type === 'date') {
+                if (!vA) return 1 * dir; if (!vB) return -1 * dir;
+                return (new Date(vA) - new Date(vB)) * dir;
+            }
+            return String(vA).localeCompare(String(vB), 'de', { numeric: true }) * dir;
+        });
+    }
+
+    document.getElementById('licenseForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (editModeId) {
+            const index = licenses.findIndex(l => l.id === editModeId);
+            if(index !== -1) {
+                columns.forEach(col => { const el = document.getElementById(col.key); if(el) licenses[index][col.key] = el.value; });
+                licenses[index].customColor = 'auto'; 
+            }
+            cancelEdit();
+        } else {
+            const newEntry = { id: Date.now(), customColor: 'auto' };
+            columns.forEach(col => { const el = document.getElementById(col.key); if(el) newEntry[col.key] = el.value; });
+            licenses.push(newEntry);
+        }
+        localStorage.setItem('licenses_v5', JSON.stringify(licenses));
+        this.reset(); updateCustomerDatalist(); renderAll();
+    });
+
+    function editEntry(id) {
+        const lic = licenses.find(l => l.id === id); if(!lic) return;
+        editModeId = id;
+        columns.forEach(col => { const el = document.getElementById(col.key); if(el) el.value = lic[col.key] || ''; });
+        document.getElementById('submitBtn').innerText = "Änderungen speichern";
+        document.getElementById('submitBtn').style.backgroundColor = "#e67e22";
+        document.getElementById('cancelEditBtn').style.display = "inline-block";
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+        editModeId = null; document.getElementById('licenseForm').reset();
+        document.getElementById('submitBtn').innerText = "Eintrag speichern";
+        document.getElementById('submitBtn').style.backgroundColor = "#27ae60";
+        document.getElementById('cancelEditBtn').style.display = "none";
+    }
+
+    function updateCell(id, key, element) {
+        const index = licenses.findIndex(lic => lic.id === id);
+        if (index !== -1) { licenses[index][key] = element.innerText.trim(); localStorage.setItem('licenses_v5', JSON.stringify(licenses)); renderAll(); }
+    }
+
+    function changeCustomColor(id, selectElement) {
+        const index = licenses.findIndex(lic => lic.id === id);
+        if (index !== -1) { licenses[index].customColor = selectElement.value; localStorage.setItem('licenses_v5', JSON.stringify(licenses)); renderAll(); }
+    }
+
+    function deleteEntry(id) {
+        if(confirm("Eintrag löschen?")) {
+            licenses = licenses.filter(lic => lic.id !== id); localStorage.setItem('licenses_v5', JSON.stringify(licenses)); renderAll();
+        }
+    }
+
+    // Dynamische Farb-Logik basierend auf den Zahnrad-Einstellungen
+    function getRowStyle(lic, isExpired) {
+        // Manuelle Auswahl prüfen (Alte Bezeichnungen abfangen)
+        if (lic.customColor && lic.customColor !== 'auto') {
+            const manualMap = { 'green': '#d4edda', 'yellow': '#fff3cd', 'orange': '#ffe0b2', 'red': '#f8d7da', 'gray': '#e2e3e5', 'none': '#ffffff' };
+            return `background-color: ${manualMap[lic.customColor] || lic.customColor}; color: #333;`;
+        }
+        
+        if (isExpired) return 'background-color: #e2e3e5; color: #383d41;'; // Grau
+        if (!lic.ende) return `background-color: ${appSettings.defaultColor}; color: #333;`;
+
+        const diffDays = Math.ceil((new Date(lic.ende) - new Date()) / (1000 * 60 * 60 * 24));
+        
+        // Settings aufsteigend durchgehen (z.B. zuerst 30 Tage, dann 60 Tage prüfen)
+        const sortedRules = [...appSettings.colorRules].sort((a,b) => a.days - b.days);
+        for (let rule of sortedRules) {
+            if (diffDays <= rule.days) return `background-color: ${rule.color}; color: #333;`;
+        }
+
+        return `background-color: ${appSettings.defaultColor}; color: #333;`;
+    }
+
+    // --- RENDER TABELLE ---
+    function renderAll() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const activeBody = document.getElementById('activeTableBody');
+        const expiredBody = document.getElementById('expiredTableBody');
+        
+        activeBody.innerHTML = ''; expiredBody.innerHTML = '';
+        document.getElementById('activeTitle').innerText = `Aktive Lizenzen (${activeTab})`;
+
+        const todayStr = new Date().toISOString().split('T')[0];
+        let activeList = [], expiredList = [];
+
+        licenses.forEach(lic => {
+            // 1. Globale Suche (durchsucht alle Felder der Lizenz!)
+            if (searchTerm) {
+                const matchSearch = columns.some(col => String(lic[col.key] || '').toLowerCase().includes(searchTerm));
+                if (!matchSearch) return; // Wenn in keinem Feld der Suchbegriff steht, überspringen
+            }
+
+            // 2. Filter nach Reiter
+            if (activeTab !== 'Allgemein') {
+                if (!String(lic.bezeichnung || '').toLowerCase().includes(activeTab.toLowerCase())) return;
+            }
+
+            // 3. Aktiv / Archiv Zuweisung
+            if (lic.ende && lic.ende < todayStr) expiredList.push(lic);
+            else activeList.push(lic);
+        });
+
+        activeList = sortData(activeList, sortConfig.active);
+        expiredList = sortData(expiredList, sortConfig.expired);
+
+        function buildTableRows(list, container, isExpiredTable) {
+            if(list.length === 0) return container.innerHTML = `<tr><td colspan="${columns.length + 2}" style="text-align:center; padding:20px;">Keine Einträge gefunden</td></tr>`;
+
+            list.forEach(lic => {
+                const tr = document.createElement('tr');
+                tr.style = getRowStyle(lic, isExpiredTable);
+
+                let cellsHtml = columns.map(col => `<td contenteditable="true" onblur="updateCell(${lic.id}, '${col.key}', this)">${lic[col.key] || ''}</td>`).join('');
+
+                cellsHtml += `
+                    <td>
+                        <select class="color-select" onchange="changeCustomColor(${lic.id}, this)">
+                            <option value="auto" ${lic.customColor === 'auto' ? 'selected' : ''}>Automatisch</option>
+                            <option value="none" ${lic.customColor === 'none' ? 'selected' : ''}>Keine (Weiß)</option>
+                            <option value="green" ${lic.customColor === 'green' ? 'selected' : ''}>Grün</option>
+                            <option value="yellow" ${lic.customColor === 'yellow' ? 'selected' : ''}>Gelb</option>
+                            <option value="orange" ${lic.customColor === 'orange' ? 'selected' : ''}>Orange</option>
+                            <option value="red" ${lic.customColor === 'red' ? 'selected' : ''}>Rot</option>
+                        </select>
+                    </td>
+                    <td class="action-cell">
+                        <button class="btn-edit" onclick="editEntry(${lic.id})">Erneuern / Bearbeiten</button>
+                        <button class="btn-delete" onclick="deleteEntry(${lic.id})">Löschen</button>
+                    </td>
+                `;
+                tr.innerHTML = cellsHtml;
+                container.appendChild(tr);
+            });
+        }
+
+        buildTableRows(activeList, activeBody, false);
+        buildTableRows(expiredList, expiredBody, true);
+    }
+
+    init();
+</script>
+</body>
+</html>
